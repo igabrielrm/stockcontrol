@@ -2,6 +2,12 @@
 
 StockControl is an academic inventory management system for the UCE Web Programming course. The five-person team is building it with Next.js App Router, React, TypeScript, Tailwind CSS, PostgreSQL on Supabase, and Prisma.
 
+## Project links
+
+- Repository: https://github.com/igabrielrm/stockcontrol
+- Jira board: https://igabrielrm.atlassian.net/jira/software/projects/SC/boards/35
+- Confluence guide: https://igabrielrm.atlassian.net/wiki/spaces/DDS/pages/4325379
+
 ## Requirements
 
 - Node.js 20.9 or newer (Node.js 22 LTS is recommended).

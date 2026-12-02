@@ -28,7 +28,7 @@ The seed creates `admin@uce.edu.ec` (`ADMIN`) and `operator@uce.edu.ec` (`OPERAT
 
 ## GitHub and external tools
 
-GitHub account `igabrielrm` is authenticated and the public repository exists. The local checkout initially had no remote or commits. No push has been performed. No Jira or Confluence MCP integration was available during this session; `docs/JIRA_BACKLOG.md` and `docs/CONFLUENCE_ARCHITECTURE.md` are local import-ready handoff documents.
+GitHub account `igabrielrm` is authenticated. Branch `main` contains the foundational root files and branch `develop` contains the full base architecture; both are pushed to https://github.com/igabrielrm/stockcontrol. Jira project StockControl (SC) is available at https://igabrielrm.atlassian.net/jira/software/projects/SC/boards/35 with tickets SC-1 through SC-13. The Confluence technical guide is published at https://igabrielrm.atlassian.net/wiki/spaces/DDS/pages/4325379.
 
 ## Handoff checklist
 
@@ -39,6 +39,6 @@ GitHub account `igabrielrm` is authenticated and the public repository exists. T
 - [x] Shared UI, theme, providers, and responsive navigation
 - [x] Member-owned routes and demo skeletons
 - [ ] Apply Prisma migration and seed against the intended database
-- [ ] Run lint, typecheck, and production build after dependencies are restored
-- [ ] Create/push GitHub commits and branches
-- [ ] Create Jira issues and Confluence page when integrations are available
+- [x] Run lint, typecheck, and production build after dependencies are restored
+- [x] Create/push GitHub commits and branches
+- [x] Create Jira issues and Confluence page

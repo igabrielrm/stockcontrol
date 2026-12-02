@@ -1,12 +1,20 @@
 # StockControl Jira Backlog
 
-No Jira/Atlassian MCP connector was available, so this backlog is not a set of created Jira tickets. The import-ready CSV is `JIRA_BACKLOG.csv`.
+Jira project: StockControl (SC) at https://igabrielrm.atlassian.net/jira/software/projects/SC/boards/35. Tickets SC-1 through SC-13 were created; Member 1 setup tickets SC-1, SC-2, and SC-3 are Done, and Member 2–5 tickets are To Do. This Markdown remains the detailed local backlog. The import-ready CSV is `JIRA_BACKLOG.csv`.
+
+| Member | Jira keys |
+|---|---|
+| Member 1 — Ioshua Gabriel Rosero | SC-1, SC-2, SC-3 (Done) |
+| Member 2 | SC-4, SC-5, SC-6 |
+| Member 3 | SC-7, SC-8, SC-9 |
+| Member 4 | SC-10, SC-11 |
+| Member 5 | SC-12, SC-13 |
 
 ## Member 1 — Ioshua Gabriel Rosero
 
 ### Done locally: Establish architecture, Prisma schema, and team handoff
 **Priority:** Highest  
-**Status:** Done locally; GitHub push and database migration remain unverified.
+**Status:** Done. Branch `develop` is pushed to GitHub; tickets SC-1, SC-2, and SC-3 are marked Done.
 
 **Acceptance criteria**
 - Next.js App Router, TypeScript, Tailwind, Prisma, Zustand, TanStack Query, React Hook Form, and Zod foundation is configured.

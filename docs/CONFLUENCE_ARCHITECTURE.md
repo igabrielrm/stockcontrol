@@ -1,6 +1,6 @@
 # StockControl — System Architecture & Technical Guide (Web Programming)
 
-> Confluence was not connected in this session. This Markdown file is the canonical local copy to publish when a writable course/project space is available.
+> Published in Confluence: [StockControl — System Architecture & Technical Guide (Web Programming)](https://igabrielrm.atlassian.net/wiki/spaces/DDS/pages/4325379/StockControl+System+Architecture+Technical+Guide+Web+Programming). This Markdown file is the canonical local copy.
 
 ## 1. System Overview & Scope
 
@@ -146,4 +146,4 @@ Use only on a disposable development database. The seed fails when either passwo
 
 ### Repository and integration status
 
-GitHub repository: https://github.com/igabrielrm/stockcontrol. Jira and Confluence tools were not available during this session; the local Jira backlog and this technical guide are prepared for publication when the corresponding integrations are connected.
+GitHub repository: https://github.com/igabrielrm/stockcontrol. `main` contains the foundational root files and `develop` contains the full base architecture and documentation. Jira project: StockControl (SC) at https://igabrielrm.atlassian.net/jira/software/projects/SC/boards/35 with tickets SC-1 through SC-13. Confluence: https://igabrielrm.atlassian.net/wiki/spaces/DDS/pages/4325379.
