@@ -18,9 +18,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  const pathname = request.nextUrl.pathname;
   const isAdminRoute =
-    request.nextUrl.pathname.startsWith("/dashboard/admin") ||
-    request.nextUrl.pathname.startsWith("/dashboard/users");
+    pathname.startsWith("/dashboard/admin") ||
+    pathname.startsWith("/dashboard/users");
 
   if (isAdminRoute && session.role !== "ADMIN") {
     const dashboardUrl = new URL("/dashboard", request.url);
@@ -28,9 +29,25 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(dashboardUrl);
   }
 
+  const isCategoryRoute =
+    pathname === "/api/categories" || pathname.startsWith("/api/categories/");
+  const isWriteMethod = !["GET", "HEAD", "OPTIONS"].includes(request.method);
+
+  if (isCategoryRoute && isWriteMethod && session.role !== "ADMIN") {
+    return NextResponse.json(
+      {
+        error: {
+          code: "FORBIDDEN",
+          message: "Category changes require the ADMIN role."
+        }
+      },
+      { status: 403 }
+    );
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"]
+  matcher: ["/dashboard/:path*", "/api/categories", "/api/categories/:path*"]
 };

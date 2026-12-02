@@ -18,15 +18,24 @@ const baseNavigation = [
 
 const adminNavigation = [{ href: "/dashboard/users", label: "Users & roles" }];
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({
+  children,
+  initialUser
+}: {
+  children: React.ReactNode;
+  initialUser: CurrentUser | null;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [signOutError, setSignOutError] = useState("");
   const router = useRouter();
   const { user, refreshUser, setUser } = useAuthStore();
 
   useEffect(() => {
+    setUser(initialUser);
     void refreshUser();
-  }, [refreshUser]);
+  }, [initialUser, refreshUser, setUser]);
+
+  const activeUser = user ?? initialUser;
 
   async function signOut() {
     setSignOutError("");
@@ -50,7 +59,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }
 
   const navigation =
-    user?.role === "ADMIN" ? [...baseNavigation, ...adminNavigation] : baseNavigation;
+    activeUser?.role === "ADMIN"
+      ? [...baseNavigation, ...adminNavigation]
+      : baseNavigation;
 
   return (
     <div className="dashboard-shell">
@@ -103,7 +114,27 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
       </aside>
-      <div className="dashboard-main">{children}</div>
+      <div className="dashboard-main">
+        <div className="dashboard-topbar">
+          <div className="dashboard-topbar-user">
+            <span className="dashboard-topbar-label">Signed in as</span>
+            {activeUser ? (
+              <>
+                <span className="dashboard-topbar-name">{activeUser.name}</span>
+                <span className="dashboard-topbar-email">{activeUser.email}</span>
+              </>
+            ) : (
+              <span className="dashboard-topbar-email">Loading session…</span>
+            )}
+          </div>
+          {activeUser && (
+            <Badge variant={activeUser.role === "ADMIN" ? "info" : "default"}>
+              {activeUser.role}
+            </Badge>
+          )}
+        </div>
+        {children}
+      </div>
       {menuOpen && (
         <button
           type="button"
