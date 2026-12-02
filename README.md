@@ -1,0 +1,108 @@
+# StockControl
+
+StockControl is an academic inventory management system for the UCE Web Programming course. The five-person team is building it with Next.js App Router, React, TypeScript, Tailwind CSS, PostgreSQL on Supabase, and Prisma.
+
+## Requirements
+
+- Node.js 20.9 or newer (Node.js 22 LTS is recommended).
+- npm.
+- A Supabase PostgreSQL project with a direct connection and an application connection URL.
+- Git.
+
+## Quick start
+
+```powershell
+git clone https://github.com/igabrielrm/stockcontrol.git
+cd stockcontrol
+Copy-Item .env.example .env
+npm install
+```
+
+Edit `.env` locally. Never commit or share it. Set:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Application PostgreSQL URL; use the Supabase pooler where appropriate. |
+| `DIRECT_URL` | Direct PostgreSQL URL used by Prisma migrations. |
+| `AUTH_SECRET` | Unique random value with at least 32 characters. |
+| `APP_URL` | Application origin, normally `http://localhost:3000`. |
+| `SEED_ADMIN_PASSWORD` | Development seed password for `admin@uce.edu.ec`. |
+| `SEED_OPERATOR_PASSWORD` | Development seed password for `operator@uce.edu.ec`. |
+| `SUPPLIER_WEBHOOK_SECRET` | Unique shared secret for HMAC-signed supplier webhooks. |
+
+Set unique seed passwords of at least 12 characters. Seed accounts are for local or disposable development databases only; do not use them in production.
+Generate an authentication secret locally, for example:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+```powershell
+npx prisma validate
+npx prisma generate
+npx prisma migrate dev --name init
+npx prisma db seed
+npm run dev
+```
+
+Open `http://localhost:3000`. The health endpoint is `http://localhost:3000/api/health`.
+
+### Development seed accounts
+
+The seed creates:
+
+- `admin@uce.edu.ec` — `ADMIN`
+- `operator@uce.edu.ec` — `OPERATOR`
+
+Their passwords are exactly the local `SEED_ADMIN_PASSWORD` and `SEED_OPERATOR_PASSWORD` values. No default password is committed.
+
+## Useful commands
+
+```powershell
+npm run dev
+npm run lint
+npm run typecheck
+npm run build
+npm run db:generate
+npm run db:migrate -- --name <migration-name>
+npm run db:seed
+npm run db:studio
+```
+
+## Architecture
+
+```text
+src/
+  app/                 Next.js pages, layouts, and Route Handlers
+  components/ui/       Accessible shared UI components
+  lib/auth/            Signed session and origin validation
+  lib/prisma.ts        Prisma Client singleton
+  store/               Zustand persistent preferences
+prisma/
+  schema.prisma        PostgreSQL models and relations
+  seed.ts              Idempotent development data
+services/
+  ws-server/           Standalone WebSocket assignment
+  grpc-demo/           Protocol Buffers and gRPC assignment
+  soap-demo/           WSDL and SOAP assignment
+docs/                  Architecture, contracts, backlog, and handoff
+```
+
+## Authentication and authorization
+
+Sign-in compares bcrypt password hashes and issues an HMAC-signed, `httpOnly`, `SameSite=Lax` session cookie. The cookie is `Secure` in production and expires after eight hours. Dashboard routes require a valid session; `/dashboard/admin` is restricted to `ADMIN`. `OPERATOR` access is intended for day-to-day inventory workflows.
+
+The UI/API modules marked with TODO are not production-ready APIs. Every new mutation endpoint must verify the session and role on the server, validate input with Zod, use Prisma parameters, and return controlled errors.
+
+## Team workflow
+
+- `main`: stable, reviewed work.
+- `develop`: shared integration branch.
+- Use `feat/member-1-architecture`, `feat/member-2-frontend`, `feat/member-3-api`, `feat/member-4-communications`, and `feat/member-5-security` (or smaller task branches).
+- Open pull requests into `develop`; merge a tested release from `develop` into `main`.
+- Keep each change focused, document API or schema changes, and run lint, typecheck, Prisma validation, and build before review.
+- Never commit `.env`, passwords, tokens, database exports, or real personal data.
+
+## Implementation status
+
+The repository includes the initial schema, authentication foundation, design system, dashboard, and task-owned route skeletons. Products/categories/movements REST APIs, full module behavior, communication demos, and OWASP evidence remain team tasks. See `docs/JIRA_BACKLOG.md` and `docs/CONFLUENCE_ARCHITECTURE.md`.
