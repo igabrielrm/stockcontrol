@@ -18,11 +18,14 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (
-    request.nextUrl.pathname.startsWith("/dashboard/admin") &&
-    session.role !== "ADMIN"
-  ) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+  const isAdminRoute =
+    request.nextUrl.pathname.startsWith("/dashboard/admin") ||
+    request.nextUrl.pathname.startsWith("/dashboard/users");
+
+  if (isAdminRoute && session.role !== "ADMIN") {
+    const dashboardUrl = new URL("/dashboard", request.url);
+    dashboardUrl.searchParams.set("unauthorized", "1");
+    return NextResponse.redirect(dashboardUrl);
   }
 
   return NextResponse.next();

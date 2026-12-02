@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { Toast } from "@/components/ui/toast";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,13 @@ const currency = new Intl.NumberFormat("en-US", {
   currency: "USD"
 });
 
-export default async function DashboardPage() {
+interface DashboardPageProps {
+  searchParams?: Promise<{ unauthorized?: string | string[] }>;
+}
+
+export default async function DashboardPage({ searchParams }: DashboardPageProps) {
+  const resolvedSearchParams = (await searchParams) ?? {};
+  const unauthorized = resolvedSearchParams.unauthorized === "1";
   const [products, recentMovements] = await Promise.all([
     prisma.product.findMany({
       select: { id: true, name: true, stock: true, minStock: true, price: true }
@@ -31,6 +38,11 @@ export default async function DashboardPage() {
 
   return (
     <main className="page-content">
+      {unauthorized && (
+        <Toast variant="error" className="dashboard-alert">
+          Access denied. The user and role directory is restricted to administrators.
+        </Toast>
+      )}
       <header className="page-heading">
         <div>
           <h1>Dashboard</h1>

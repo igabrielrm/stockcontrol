@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
   try {
     const user = await prisma.user.findUnique({
       where: { email: parsed.data.email.toLowerCase() },
-      select: { id: true, role: true, passwordHash: true }
+      select: { id: true, name: true, email: true, role: true, passwordHash: true }
     });
     if (!user || !(await compare(parsed.data.password, user.passwordHash))) {
       return NextResponse.json(
@@ -68,7 +68,9 @@ export async function POST(request: NextRequest) {
       { sub: user.id, role: user.role },
       secret
     );
-    const response = NextResponse.json({ data: { role: user.role } });
+    const response = NextResponse.json({
+      data: { id: user.id, name: user.name, email: user.email, role: user.role }
+    });
     response.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",

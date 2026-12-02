@@ -9,6 +9,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useAuthStore, type CurrentUser } from "@/store/auth-store";
 
 const loginSchema = z.object({
   email: z.string().email().max(254),
@@ -18,6 +19,7 @@ type LoginValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
+  const { setUser } = useAuthStore();
   const [message, setMessage] = useState("");
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -47,6 +49,17 @@ export default function LoginPage() {
         setMessage(apiMessage);
         return;
       }
+
+      const user =
+        typeof payload === "object" &&
+        payload !== null &&
+        "data" in payload &&
+        typeof payload.data === "object" &&
+        payload.data !== null
+          ? (payload.data as CurrentUser)
+          : null;
+      setUser(user);
+
       const nextPath = new URLSearchParams(window.location.search).get("next");
       router.replace(nextPath?.startsWith("/") ? nextPath : "/dashboard");
       router.refresh();

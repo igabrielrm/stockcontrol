@@ -1,12 +1,14 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuthStore, type CurrentUser } from "@/store/auth-store";
 
-const navigation = [
+const baseNavigation = [
   { href: "/dashboard", label: "Overview" },
   { href: "/dashboard/products", label: "Products" },
   { href: "/dashboard/movements", label: "Stock movements" },
@@ -14,10 +16,17 @@ const navigation = [
   { href: "/catalog", label: "Public catalog" }
 ];
 
+const adminNavigation = [{ href: "/dashboard/users", label: "Users & roles" }];
+
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [signOutError, setSignOutError] = useState("");
   const router = useRouter();
+  const { user, refreshUser, setUser } = useAuthStore();
+
+  useEffect(() => {
+    void refreshUser();
+  }, [refreshUser]);
 
   async function signOut() {
     setSignOutError("");
@@ -31,6 +40,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       setSignOutError("Sign-out failed. Please try again.");
       return;
     }
+    setUser(null);
     router.replace("/login");
     router.refresh();
   }
@@ -38,6 +48,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   function closeMenu() {
     setMenuOpen(false);
   }
+
+  const navigation =
+    user?.role === "ADMIN" ? [...baseNavigation, ...adminNavigation] : baseNavigation;
 
   return (
     <div className="dashboard-shell">
@@ -57,7 +70,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         aria-label="Dashboard navigation"
       >
         <Link href="/" className="brand" onClick={closeMenu}>
-          <span className="brand-mark" aria-hidden="true">SC</span>
+          <span className="brand-mark" aria-hidden="true">
+            SC
+          </span>
           <span>StockControl</span>
         </Link>
         <nav className="dashboard-nav">
@@ -68,11 +83,24 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-actions">
+          {activeUser && (
+            <div className="sidebar-user" aria-label="Active user">
+              <p className="sidebar-user-name">{activeUser.name}</p>
+              <p className="sidebar-user-email">{activeUser.email}</p>
+              <Badge variant={activeUser.role === "ADMIN" ? "info" : "default"}>
+                {activeUser.role}
+              </Badge>
+            </div>
+          )}
           <ThemeToggle />
           <Button type="button" variant="ghost" onClick={signOut}>
             Sign out
           </Button>
-          {signOutError && <p className="form-error" role="alert">{signOutError}</p>}
+          {signOutError && (
+            <p className="form-error" role="alert">
+              {signOutError}
+            </p>
+          )}
         </div>
       </aside>
       <div className="dashboard-main">{children}</div>
