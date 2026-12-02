@@ -22,5 +22,5 @@
 | WebSocket low-stock alerts | `services/ws-server/` | Member 4 TODO |
 | gRPC and Protocol Buffers | `services/grpc-demo/` | Contract scaffolded; executable demo pending |
 | SOAP and WSDL | `services/soap-demo/` | WSDL scaffolded; executable demo pending |
-| OWASP security evidence | `docs/CONFLUENCE_ARCHITECTURE.md` | Controls mapped; test evidence pending |
-| Responsive UI and accessibility | `src/components/ui/`, `src/app/globals.css` | Foundation implemented; manual audit pending |
+| OWASP security evidence | `docs/SECURITY_EVIDENCE.md`, `tests/security.test.ts` | SEG-01..08 mapped and automated tests passing |
+| Responsive UI and accessibility | `src/components/ui/`, `src/components/dashboard-shell.tsx`, `src/app/globals.css` | Verified in `docs/SECURITY_EVIDENCE.md` |

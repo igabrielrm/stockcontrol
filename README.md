@@ -68,6 +68,7 @@ Their passwords are exactly the local `SEED_ADMIN_PASSWORD` and `SEED_OPERATOR_P
 npm run dev
 npm run lint
 npm run typecheck
+npm test
 npm run build
 npm run db:generate
 npm run db:migrate -- --name <migration-name>
