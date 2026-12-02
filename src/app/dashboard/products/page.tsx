@@ -58,7 +58,7 @@ async function loadProducts(page: number, search: string, categoryId: string) {
     meta: z.object({ page: z.number(), pageSize: z.number(), total: z.number(), totalPages: z.number() })
   }).safeParse(payload);
   if (!result.success) throw new Error("The product API returned an invalid response.");
-  return result.data;
+  return result.data as ProductList;
 }
 
 export default function DashboardProductsPage() {
