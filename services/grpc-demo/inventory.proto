@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package stockcontrol.inventory.v1;
+
+service InventoryService {
+  rpc GetStock (GetStockRequest) returns (GetStockResponse);
+}
+
+message GetStockRequest {
+  string sku = 1;
+}
+
+message GetStockResponse {
+  string sku = 1;
+  int32 stock = 2;
+  int32 minimum_stock = 3;
+}

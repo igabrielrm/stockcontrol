@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions
+  xmlns="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:tns="https://stockcontrol.example.edu/inventory"
+  targetNamespace="https://stockcontrol.example.edu/inventory"
+  name="InventoryService">
+  <types>
+    <xsd:schema targetNamespace="https://stockcontrol.example.edu/inventory">
+      <xsd:element name="GetStockRequest">
+        <xsd:complexType><xsd:sequence><xsd:element name="sku" type="xsd:string"/></xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetStockResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="sku" type="xsd:string"/>
+            <xsd:element name="stock" type="xsd:int"/>
+            <xsd:element name="minimumStock" type="xsd:int"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+  <message name="GetStockInput"><part name="parameters" element="tns:GetStockRequest"/></message>
+  <message name="GetStockOutput"><part name="parameters" element="tns:GetStockResponse"/></message>
+  <portType name="InventoryPortType">
+    <operation name="GetStock"><input message="tns:GetStockInput"/><output message="tns:GetStockOutput"/></operation>
+  </portType>
+  <binding name="InventorySoapBinding" type="tns:InventoryPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GetStock">
+      <soap:operation soapAction="https://stockcontrol.example.edu/inventory/GetStock"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+  <service name="InventoryService">
+    <port name="InventorySoapPort" binding="tns:InventorySoapBinding">
+      <soap:address location="http://localhost:4002/soap/inventory"/>
+    </port>
+  </service>
+</definitions>
