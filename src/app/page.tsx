@@ -13,6 +13,7 @@ export default function HomePage() {
         </div>
         <div className="page-actions">
           <Link className="ui-button ui-button--secondary" href="/catalog">Public catalog</Link>
+          <Link className="ui-button ui-button--secondary" href="/demos">Tech demos</Link>
           <Link className="ui-button ui-button--primary" href="/login">Sign in</Link>
         </div>
       </header>
