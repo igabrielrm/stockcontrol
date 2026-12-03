@@ -6,9 +6,16 @@ import {
   apiError,
   buildPaginationMeta,
   formatZodIssues,
-  handlePrismaError
+  handlePrismaError,
+  parseJsonBody
 } from "@/lib/api/http";
+import {
+  InsufficientStockError,
+  ProductNotFoundError,
+  recordStockMovement
+} from "@/lib/services/stock-movement";
 import { movementListQuerySchema } from "@/lib/validation/inventory";
+import { createMovementSchema } from "@/lib/validation/movement";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiSession(request);
@@ -60,11 +67,52 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// TODO: Member 3 (SC-8) - Implement transactional stock movement creation; derive userId from the verified session.
-export async function POST() {
-  return apiError(
-    501,
-    "NOT_IMPLEMENTED",
-    "Movement creation is not implemented yet."
-  );
+export async function POST(request: NextRequest) {
+  const auth = await requireApiSession(request, {
+    roles: ["ADMIN", "OPERATOR"],
+    checkOrigin: true
+  });
+  if (!auth.ok) return auth.response;
+
+  const bodyResult = await parseJsonBody(request);
+  if (!bodyResult.ok) return bodyResult.response;
+
+  const parsedBody = createMovementSchema.safeParse(bodyResult.data);
+  if (!parsedBody.success) {
+    return apiError(
+      400,
+      "VALIDATION_ERROR",
+      "Movement payload is invalid.",
+      formatZodIssues(parsedBody.error)
+    );
+  }
+
+  try {
+    const result = await recordStockMovement({
+      ...parsedBody.data,
+      actorUserId: auth.session.sub
+    });
+
+    return NextResponse.json(
+      {
+        data: result.movement,
+        meta: {
+          updatedStock: result.updatedStock,
+          isLowStock: result.isLowStock
+        }
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    if (error instanceof ProductNotFoundError) {
+      return apiError(404, "NOT_FOUND", error.message);
+    }
+    if (error instanceof InsufficientStockError) {
+      return apiError(409, "INSUFFICIENT_STOCK", error.message, {
+        currentStock: error.currentStock,
+        requestedDelta: error.requestedDelta
+      });
+    }
+    return handlePrismaError(error, { resource: "Movement" });
+  }
 }
