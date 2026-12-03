@@ -12,10 +12,10 @@
 | Bcrypt login and signed `httpOnly` sessions | `src/app/api/auth/`, `src/lib/auth/` | Foundation implemented |
 | Role-based dashboard route protection | `middleware.ts` | Implemented for dashboard and admin-only route prefix |
 | Products/categories/movements REST | `src/app/api/{products,categories,movements}/` | Member 3 TODO |
-| ISR public catalog | `src/app/(public)/catalog/page.tsx` | Static shell, `revalidate = 60`; data integration pending |
-| SSR dashboard and live KPIs | `src/app/dashboard/page.tsx` | Implemented; requires migrated database and seed |
-| CSR product and movement modules | `src/app/dashboard/{products,movements}/page.tsx` | Client shells; API integration pending |
-| Formik, Chakra UI, Material UI comparison | `src/app/demos/page.tsx` | Member 2 TODO |
+| ISR public catalog | `src/app/(public)/catalog/page.tsx`, `src/app/(public)/catalog/catalog-explorer.tsx` | Implemented (`revalidate = 60` + Jamstack client filtering) |
+| SSR dashboard and live KPIs | `src/app/dashboard/page.tsx` | Implemented (`force-dynamic` + category summary); requires migrated database and seed |
+| CSR product and movement modules | `src/app/dashboard/{products,movements}/page.tsx` | Implemented with TanStack Query, RHF, Zod, modals, and live stock preview |
+| Formik, Chakra UI, Material UI comparison | `src/app/demos/page.tsx`, `src/app/demos/ssg/page.tsx` | Implemented (Formik vs RHF, Chakra UI v3, MUI, SSG/ISR/SSR/CSR/Jamstack) |
 | AI-assisted recommendations | `src/app/api/ai-assistant/route.ts` | Member 3 TODO; no provider configured |
 | GraphQL query and movement mutation | `src/app/api/graphql/route.ts` | Member 4 TODO |
 | Signed supplier webhook | `src/app/api/webhooks/supplier/route.ts` | HMAC validation implemented; persistence pending |

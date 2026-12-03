@@ -25,7 +25,7 @@ export interface PersistSupplierRestockResult {
   minStock?: number;
 }
 
-export async function persistSupplierRestock(
+async function persistSupplierRestock(
   event: SupplierRestockEvent
 ): Promise<PersistSupplierRestockResult> {
   if (!process.env.DATABASE_URL) {
