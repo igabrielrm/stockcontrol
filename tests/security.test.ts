@@ -90,6 +90,8 @@ test("SEG-04 & SEG-06: origin guard and login input validation reject bad reques
 });
 
 test("SEG-04 & SEG-08: supplier webhook verifies HMAC-SHA256 and strict schema", async () => {
+  const prevDbUrl = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = "";
   process.env.SUPPLIER_WEBHOOK_SECRET = TEST_WEBHOOK_SECRET;
   const validBody = JSON.stringify({
     eventId: "evt_001",
@@ -101,39 +103,47 @@ test("SEG-04 & SEG-08: supplier webhook verifies HMAC-SHA256 and strict schema",
   const sign = (body: string) =>
     `sha256=${createHmac("sha256", TEST_WEBHOOK_SECRET).update(body).digest("hex")}`;
 
-  const badSigRes = await webhookPost(
-    new Request("http://localhost:3000/api/webhooks/supplier", {
-      method: "POST",
-      headers: { "x-supplier-signature": "sha256=invalid" },
-      body: validBody
-    })
-  );
-  assert.equal(badSigRes.status, 401);
+  try {
+    const badSigRes = await webhookPost(
+      new Request("http://localhost:3000/api/webhooks/supplier", {
+        method: "POST",
+        headers: { "x-supplier-signature": "sha256=invalid" },
+        body: validBody
+      })
+    );
+    assert.equal(badSigRes.status, 401);
 
-  const invalidPayload = JSON.stringify({
-    eventId: "evt_002",
-    event: "supplier.restock",
-    supplierId: "sup_1",
-    productSku: "SKU-100",
-    quantity: -3
-  });
-  const badSchemaRes = await webhookPost(
-    new Request("http://localhost:3000/api/webhooks/supplier", {
-      method: "POST",
-      headers: { "x-supplier-signature": sign(invalidPayload) },
-      body: invalidPayload
-    })
-  );
-  assert.equal(badSchemaRes.status, 400);
+    const invalidPayload = JSON.stringify({
+      eventId: "evt_002",
+      event: "supplier.restock",
+      supplierId: "sup_1",
+      productSku: "SKU-100",
+      quantity: -3
+    });
+    const badSchemaRes = await webhookPost(
+      new Request("http://localhost:3000/api/webhooks/supplier", {
+        method: "POST",
+        headers: { "x-supplier-signature": sign(invalidPayload) },
+        body: invalidPayload
+      })
+    );
+    assert.equal(badSchemaRes.status, 400);
 
-  const okRes = await webhookPost(
-    new Request("http://localhost:3000/api/webhooks/supplier", {
-      method: "POST",
-      headers: { "x-supplier-signature": sign(validBody) },
-      body: validBody
-    })
-  );
-  assert.equal(okRes.status, 202);
+    const okRes = await webhookPost(
+      new Request("http://localhost:3000/api/webhooks/supplier", {
+        method: "POST",
+        headers: { "x-supplier-signature": sign(validBody) },
+        body: validBody
+      })
+    );
+    assert.equal(okRes.status, 202);
+  } finally {
+    if (prevDbUrl === undefined) {
+      delete process.env.DATABASE_URL;
+    } else {
+      process.env.DATABASE_URL = prevDbUrl;
+    }
+  }
 });
 
 test("SEG-07: gitignore excludes .env and .env.example has placeholders only", () => {
