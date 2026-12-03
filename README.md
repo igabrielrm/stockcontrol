@@ -8,6 +8,14 @@ StockControl is an academic inventory management system for the UCE Web Programm
 - Jira board: https://igabrielrm.atlassian.net/jira/software/projects/SC/boards/35
 - Confluence guide: https://igabrielrm.atlassian.net/wiki/spaces/DDS/pages/4325379
 
+## Team
+
+- Sebastian Escuntar
+- Fernando Lincango
+- Jhostin Molina
+- Ioshua Rosero
+- Rodrigo Sango
+
 ## Requirements
 
 - Node.js 20.9 or newer (Node.js 22 LTS is recommended).
