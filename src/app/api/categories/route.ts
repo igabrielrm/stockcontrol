@@ -1,73 +1,108 @@
-import { NextResponse } from "next/server";
-import { getRequestSession } from "@/lib/auth/request-session";
+import type { Prisma } from "@prisma/client";
+import { NextResponse, type NextRequest } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireApiSession } from "@/lib/api/auth-guard";
+import {
+  apiError,
+  buildPaginationMeta,
+  formatZodIssues,
+  handlePrismaError,
+  parseJsonBody
+} from "@/lib/api/http";
+import {
+  categoryListQuerySchema,
+  createCategorySchema
+} from "@/lib/validation/inventory";
 
-async function denyNonAdmin() {
-  const session = await getRequestSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: { code: "UNAUTHORIZED", message: "Authentication is required." } },
-      { status: 401 }
+export async function GET(request: NextRequest) {
+  const auth = await requireApiSession(request);
+  if (!auth.ok) return auth.response;
+
+  const parsedQuery = categoryListQuerySchema.safeParse(
+    Object.fromEntries(request.nextUrl.searchParams.entries())
+  );
+  if (!parsedQuery.success) {
+    return apiError(
+      400,
+      "VALIDATION_ERROR",
+      "Query parameters are invalid.",
+      formatZodIssues(parsedQuery.error)
     );
   }
-  if (session.role !== "ADMIN") {
-    return NextResponse.json(
-      {
-        error: {
-          code: "FORBIDDEN",
-          message: "Category changes require the ADMIN role."
+
+  const { page, pageSize, search } = parsedQuery.data;
+  const where: Prisma.CategoryWhereInput = search
+    ? {
+        OR: [
+          { name: { contains: search, mode: "insensitive" } },
+          { description: { contains: search, mode: "insensitive" } }
+        ]
+      }
+    : {};
+
+  try {
+    const [categories, total] = await Promise.all([
+      prisma.category.findMany({
+        where,
+        orderBy: { name: "asc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: {
+          _count: {
+            select: { products: true }
+          }
         }
-      },
-      { status: 403 }
+      }),
+      prisma.category.count({ where })
+    ]);
+
+    return NextResponse.json({
+      data: categories,
+      meta: buildPaginationMeta(page, pageSize, total)
+    });
+  } catch (error) {
+    return handlePrismaError(error, { resource: "Category" });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const auth = await requireApiSession(request, {
+    roles: ["ADMIN"],
+    checkOrigin: true
+  });
+  if (!auth.ok) return auth.response;
+
+  const bodyResult = await parseJsonBody(request);
+  if (!bodyResult.ok) return bodyResult.response;
+
+  const parsedBody = createCategorySchema.safeParse(bodyResult.data);
+  if (!parsedBody.success) {
+    return apiError(
+      400,
+      "VALIDATION_ERROR",
+      "Category payload is invalid.",
+      formatZodIssues(parsedBody.error)
     );
   }
-  return null;
-}
 
-// TODO: Member 3 - Implement the authenticated categories REST API with server-side Zod validation and pagination.
-export async function GET() {
-  return NextResponse.json(
-    { error: { code: "NOT_IMPLEMENTED", message: "Category listing is not implemented yet." } },
-    { status: 501 }
-  );
-}
+  try {
+    const created = await prisma.category.create({
+      data: {
+        name: parsedBody.data.name,
+        description: parsedBody.data.description ?? null
+      },
+      include: {
+        _count: {
+          select: { products: true }
+        }
+      }
+    });
 
-// TODO: Member 3 - Implement category creation with server-side validation and role checks.
-export async function POST() {
-  const denied = await denyNonAdmin();
-  if (denied) return denied;
-
-  return NextResponse.json(
-    { error: { code: "NOT_IMPLEMENTED", message: "Category creation is not implemented yet." } },
-    { status: 501 }
-  );
-}
-
-export async function PUT() {
-  const denied = await denyNonAdmin();
-  if (denied) return denied;
-
-  return NextResponse.json(
-    { error: { code: "NOT_IMPLEMENTED", message: "Category updates are not implemented yet." } },
-    { status: 501 }
-  );
-}
-
-export async function PATCH() {
-  const denied = await denyNonAdmin();
-  if (denied) return denied;
-
-  return NextResponse.json(
-    { error: { code: "NOT_IMPLEMENTED", message: "Category updates are not implemented yet." } },
-    { status: 501 }
-  );
-}
-
-export async function DELETE() {
-  const denied = await denyNonAdmin();
-  if (denied) return denied;
-
-  return NextResponse.json(
-    { error: { code: "NOT_IMPLEMENTED", message: "Category deletion is not implemented yet." } },
-    { status: 501 }
-  );
+    return NextResponse.json({ data: created }, { status: 201 });
+  } catch (error) {
+    return handlePrismaError(error, {
+      resource: "Category",
+      uniqueField: "name"
+    });
+  }
 }
