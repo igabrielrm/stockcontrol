@@ -76,6 +76,33 @@ npm run db:seed
 npm run db:studio
 ```
 
+## Standalone communication services
+
+The WebSocket, gRPC, and SOAP assignments run as independent Node.js processes outside Next.js serverless routes:
+
+```powershell
+# WebSocket low-stock alert server & client
+npx tsx services/ws-server/server.ts
+WS_CLIENT_TOKEN="<session_token>" npx tsx services/ws-server/client.ts
+
+# gRPC InventoryService server & client
+npx tsx services/grpc-demo/server.ts
+npx tsx services/grpc-demo/client.ts ELEC-001
+
+# SOAP InventoryService server & client (WSDL at http://127.0.0.1:4002/soap/inventory?wsdl)
+npx tsx services/soap-demo/server.ts
+npx tsx services/soap-demo/client.ts ELEC-001
+```
+
+## Documentation index
+
+- [Technical Report](docs/TECHNICAL_REPORT.md)
+- [Compliance Matrix](docs/MATRIZ_CUMPLIMIENTO.md)
+- [Test Evidence & Incidents](docs/TEST_EVIDENCE.md)
+- [Security & Accessibility Evidence](docs/SECURITY_EVIDENCE.md)
+- [Live Demo & Defense Guide](docs/LIVE_DEMO_GUIDE.md)
+- [REST API Contracts](docs/CONTRATOS_API.md)
+
 ## Architecture
 
 ```text
