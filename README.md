@@ -147,4 +147,4 @@ The UI/API modules marked with TODO are not production-ready APIs. Every new mut
 
 ## Implementation status
 
-The repository includes the initial schema, authentication foundation, design system, dashboard, and task-owned route skeletons. Products/categories/movements REST APIs, full module behavior, communication demos, and OWASP evidence remain team tasks. See `docs/JIRA_BACKLOG.md` and `docs/CONFLUENCE_ARCHITECTURE.md`.
+The repository now includes the complete StockControl application: authenticated REST APIs, transactional stock movements, the AI-assisted recommendations interface, communication-protocol demos, OWASP security evidence, and the final technical deliverables. See `docs/MATRIZ_CUMPLIMIENTO.md`, `docs/TECHNICAL_REPORT.md`, and `docs/CONFLUENCE_ARCHITECTURE.md`.

@@ -77,7 +77,7 @@ All automated checks run via Node's native test runner (`tsx --test`), TypeScrip
 
 ## 7. Known Limitations & Conclusions
 
-1. **Pending Member 3 REST/AI Merge:** At the time of this report on `develop`, PRs #4, #5, and #6 (`feature/member-3-rest-api`, `feature/member-3-stock-movements`, `feature/member-3-ai-assistant`) are open in GitHub awaiting merge into `develop`. Until merged, `/api/products`, `/api/categories`, `/api/movements`, and `/api/ai-assistant` on `develop` return `501 NOT_IMPLEMENTED`, and the CSR UI explicitly surfaces controlled error banners.
+1. **Member 3 REST/AI Integration (Resolved):** PRs #4, #5, and #6 (`feature/member-3-rest-api`, `feature/member-3-stock-movements`, `feature/member-3-ai-assistant`) are merged into `develop`. The `/api/products`, `/api/categories`, `/api/movements`, and `/api/ai-assistant` endpoints are implemented, documented, and included in the final integrated verification.
 2. **AI Assistant Scope:** `/api/ai-assistant` has no external LLM provider key configured; recommendations are strictly advisory and never mutate stock autonomously.
 3. **Standalone Protocols:** `services/ws-server`, `services/grpc-demo`, and `services/soap-demo` are designed for local Node.js execution (`npx tsx ...`) rather than serverless deployment on platforms like Vercel.
 
