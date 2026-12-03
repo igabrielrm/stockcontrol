@@ -12,6 +12,7 @@ const baseNavigation = [
   { href: "/dashboard", label: "Overview" },
   { href: "/dashboard/products", label: "Products" },
   { href: "/dashboard/movements", label: "Stock movements" },
+  { href: "/dashboard/assistant", label: "AI Assistant" },
   { href: "/demos", label: "Technology demos" },
   { href: "/catalog", label: "Public catalog" }
 ];
