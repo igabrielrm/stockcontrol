@@ -1,26 +1,28 @@
 # Technical Compliance Matrix
 
-| Requirement | Evidence location | Status |
-|---|---|---|
-| Next.js App Router, React, TypeScript | `src/app/`, `tsconfig.json` | Foundation |
-| Tailwind CSS with class-based dark mode | `src/app/globals.css` | Foundation |
-| Zustand persistent theme | `src/store/theme-store.ts` | Implemented |
-| TanStack Query provider | `src/components/providers.tsx` | Implemented |
-| React Hook Form and Zod | Login and dashboard module shells | Implemented in foundation |
-| Supabase PostgreSQL and Prisma models | `prisma/schema.prisma` | Schema defined; migration not yet applied |
-| Development seed data | `prisma/seed.ts` | Implemented; requires configured seed passwords and migrated database |
-| Bcrypt login and signed `httpOnly` sessions | `src/app/api/auth/`, `src/lib/auth/` | Foundation implemented |
-| Role-based dashboard route protection | `middleware.ts` | Implemented for dashboard and admin-only route prefix |
-| Products/categories/movements REST | `src/app/api/{products,categories,movements}/` | Member 3 TODO |
-| ISR public catalog | `src/app/(public)/catalog/page.tsx`, `src/app/(public)/catalog/catalog-explorer.tsx` | Implemented (`revalidate = 60` + Jamstack client filtering) |
-| SSR dashboard and live KPIs | `src/app/dashboard/page.tsx` | Implemented (`force-dynamic` + category summary); requires migrated database and seed |
-| CSR product and movement modules | `src/app/dashboard/{products,movements}/page.tsx` | Implemented with TanStack Query, RHF, Zod, modals, and live stock preview |
-| Formik, Chakra UI, Material UI comparison | `src/app/demos/page.tsx`, `src/app/demos/ssg/page.tsx` | Implemented (Formik vs RHF, Chakra UI v3, MUI, SSG/ISR/SSR/CSR/Jamstack) |
-| AI-assisted recommendations | `src/app/api/ai-assistant/route.ts` | Member 3 TODO; no provider configured |
-| GraphQL query and movement mutation | `src/app/api/graphql/route.ts` | Member 4 TODO |
-| Signed supplier webhook | `src/app/api/webhooks/supplier/route.ts` | HMAC validation implemented; persistence pending |
-| WebSocket low-stock alerts | `services/ws-server/` | Member 4 TODO |
-| gRPC and Protocol Buffers | `services/grpc-demo/` | Contract scaffolded; executable demo pending |
-| SOAP and WSDL | `services/soap-demo/` | WSDL scaffolded; executable demo pending |
-| OWASP security evidence | `docs/SECURITY_EVIDENCE.md`, `tests/security.test.ts` | SEG-01..08 mapped and automated tests passing |
-| Responsive UI and accessibility | `src/components/ui/`, `src/components/dashboard-shell.tsx`, `src/app/globals.css` | Verified in `docs/SECURITY_EVIDENCE.md` |
+| Requirement | Implementation Summary | Evidence Location | Status | Verifiable Evidence |
+|---|---|---|---|---|
+| Next.js App Router, React, TypeScript | App Router pages, layouts, and strict TS configuration | `src/app/`, `tsconfig.json` | Implemented | `npm run typecheck` & `npm run build` (22/22 routes) |
+| Tailwind CSS with class-based dark mode | Tailwind v4 `@custom-variant dark` and CSS tokens | `src/app/globals.css` | Implemented | Light/dark token variables + `.dark` class |
+| Zustand persistent theme | Persistent theme store with hydration safety | `src/store/theme-store.ts`, `src/components/theme-toggle.tsx` | Implemented | LocalStorage key `stockcontrol-theme` |
+| TanStack Query provider | Client `QueryClientProvider` configured at root | `src/components/providers.tsx` | Implemented | `npm run build` + `/dashboard/products` & `/movements` |
+| React Hook Form & Zod | Client forms with `zodResolver` validation | `src/app/login/page.tsx`, `src/app/dashboard/{products,movements}/page.tsx` | Implemented | Form validation & `npm run typecheck` |
+| Supabase PostgreSQL & Prisma models | Relational schema (`User`, `Category`, `Product`, `Movement`) | `prisma/schema.prisma`, `prisma/migrations/` | Implemented & Migrated | `npx prisma validate` & `npx prisma migrate status` (up to date) |
+| Development seed data | Idempotent seed for 2 roles, 3 categories, 6 products, 4 movements | `prisma/seed.ts` | Seeded in Supabase | Verified row counts: 2 users, 3 categories, 6 products, 4 movements |
+| Bcrypt login & signed `httpOnly` sessions | `bcryptjs` verification + HMAC-SHA256 8h cookie | `src/app/api/auth/`, `src/lib/auth/session.ts` | Implemented | `tests/security.test.ts` (`SEG-01`, `SEG-02`) |
+| Role-based access control | Middleware & server session guards (`ADMIN` / `OPERATOR`) | `middleware.ts`, `src/lib/auth/request-session.ts` | Implemented | `tests/security.test.ts` (`SEG-03`) |
+| Products/categories/movements REST | Authenticated REST handlers with Zod & transactions | `src/app/api/{products,categories,movements}/` | Open in PRs #4–#5 | Pending merge of `feature/member-3-rest-api` & `stock-movements` into `develop` |
+| AI-assisted recommendations | Advisory endpoint with disclosed limitations | `src/app/api/ai-assistant/route.ts` | Open in PR #6 | Pending merge of `feature/member-3-ai-assistant` into `develop` |
+| SSR dashboard and live KPIs | Request-time `force-dynamic` KPIs, category summary & fallback | `src/app/dashboard/page.tsx` | Implemented | `npm run build` (`ƒ /dashboard`) |
+| ISR public catalog & Jamstack | `revalidate = 60` read-only Prisma catalog + client filtering | `src/app/(public)/catalog/page.tsx`, `catalog-explorer.tsx` | Implemented | `npm run build` (`○ /catalog`, `Revalidate: 1m`) |
+| SSG static reference | Build-time `force-static` rendering strategy map | `src/app/demos/ssg/page.tsx` | Implemented | `npm run build` (`○ /demos/ssg`) |
+| CSR product and movement modules | TanStack Query CRUD, modals, filters, pagination & live stock preview | `src/app/dashboard/{products,movements}/page.tsx` | Implemented | `npm run typecheck`, `npm run lint`, `npm run build` |
+| Formik, Chakra UI, Material UI showcase | Side-by-side Formik vs RHF + isolated Chakra v3 & MUI demos | `src/app/demos/page.tsx`, `src/app/demos/_components/` | Implemented | `npm run build` (`○ /demos`) |
+| GraphQL query & movement mutation | Role-guarded GraphQL endpoint + schema | `src/app/api/graphql/route.ts`, `src/lib/graphql/inventory.ts` | Implemented | `tests/communications-protocols.test.ts` (Test 1) |
+| Signed supplier webhook | HMAC-SHA256 verification, Zod validation, transactional restock | `src/app/api/webhooks/supplier/route.ts` | Implemented | `tests/security.test.ts` (`SEG-04 & SEG-08`) |
+| WebSocket low-stock alerts | Authenticated WS server, reconnect backoff client & post-commit publisher | `services/ws-server/`, `src/lib/events/low-stock.ts` | Implemented | `tests/communications-ws.test.ts` (Tests 1–2) |
+| gRPC and Protocol Buffers | Standalone gRPC server/client & `.proto` contract | `services/grpc-demo/` | Implemented | `tests/communications-protocols.test.ts` (Test 2) |
+| SOAP and WSDL | Standalone SOAP server/client & `.wsdl` contract | `services/soap-demo/` | Implemented | `tests/communications-protocols.test.ts` (Test 3) |
+| OWASP security evidence | SEG-01..SEG-08 mapping & automated verification | `docs/SECURITY_EVIDENCE.md`, `tests/security.test.ts` | Implemented | `npm test` (6/6 security checks passing) |
+| Responsive UI & accessibility | Focus rings, `<dialog>` focus trap, `aria-live`, mobile menu | `src/components/ui/`, `src/components/dashboard-shell.tsx` | Implemented | `docs/SECURITY_EVIDENCE.md` Section 2 & `eslint .` |
+| Technical report & test evidence | Consolidated technical report, test log, and live demo guide | `docs/TECHNICAL_REPORT.md`, `docs/TEST_EVIDENCE.md`, `docs/LIVE_DEMO_GUIDE.md` | Implemented | Committed in `docs/` |
